@@ -7,6 +7,5 @@ edition = "2024"
 lto = "fat"
 panic = "abort"
 codegen-units = 1
-debug = true
 
 [dependencies]
