@@ -1,5 +1,6 @@
 use super::Solve;
-use std::collections::BTreeMap;
+use std::collections::HashMap;
+use std::io::{BufRead, BufReader};
 
 #[derive(Default)]
 pub struct Solution {
@@ -16,22 +17,23 @@ impl Solution {
 
 impl Solve for Solution {
     fn parse_input(&mut self) {
-        let content = std::fs::read_to_string("./inputs/day1.txt").expect("it's fine");
-        let mut counts = BTreeMap::new();
-        content
-            .split('\n')
-            .filter_map(|v| v.parse::<i32>().ok())
-            .for_each(|container| {
-                counts.entry(container).and_modify(|e| *e += 1).or_insert(1);
-            });
+        let f = std::fs::File::open("./inputs/day1.txt").unwrap();
+        let f = BufReader::new(f);
+        let mut counts = HashMap::new();
+        for line in f.split(b'\n') {
+            let line = line.unwrap();
+            let value = std::str::from_utf8(&line).unwrap().parse::<i32>().unwrap();
+            counts.entry(value).and_modify(|v| *v += 1).or_insert(1);
+        }
 
-        self.containers = Vec::from_iter(counts);
+        let mut containers: Vec<(i32, i32)> = Vec::with_capacity(counts.len());
+        containers.extend(counts.into_iter());
+        containers.sort_by(|a, b| b.1.cmp(&a.1));
+        self.containers = containers;
     }
 
     fn part1(&mut self) {
-        self.containers.sort_by(|a, b| b.1.cmp(&a.1));
         let total = self.containers[0].0 * self.containers[1].0 * self.containers[2].0;
-
         println!("Part 1: {total}");
     }
 
