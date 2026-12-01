@@ -33,13 +33,13 @@ impl Solve for Solution {
     }
 
     fn part1(&mut self) {
-        let total = self.containers[0].0 * self.containers[1].0 * self.containers[2].0;
+        let total = self.containers.iter().take(3).map(|c| c.0).product::<i32>();
         println!("Part 1: {total}");
     }
 
     fn part2(&mut self) {
         self.containers.sort_by(|a, b| a.1.cmp(&b.1));
-        let total = self.containers[0].0 * self.containers[1].0 * self.containers[2].0;
+        let total = self.containers.iter().take(3).map(|c| c.0).product::<i32>();
 
         println!("Part 2: {total}");
     }
