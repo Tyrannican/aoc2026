@@ -1,5 +1,5 @@
 use super::Solve;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
 
 #[derive(Default)]
 pub struct Solution {
