@@ -1,0 +1,14 @@
+mod day1;
+
+pub trait Solve {
+    fn parse_input(&mut self);
+    fn part1(&mut self);
+    fn part2(&mut self);
+}
+
+pub fn load(day: usize) -> Box<dyn Solve> {
+    match day {
+        1 => Box::new(day1::Solution::new()),
+        _ => panic!("invalid advent of code day: {day}"),
+    }
+}
