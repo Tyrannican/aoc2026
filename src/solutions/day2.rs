@@ -1,10 +1,10 @@
 use super::Solve;
-use std::io::Read;
+use std::{collections::HashMap, hash::Hash, io::Read};
 
 const PATTERN_LEN: usize = 6;
 
 #[repr(i8)]
-#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+#[derive(Hash, Debug, Copy, Clone, PartialEq, Eq)]
 enum Color {
     Red,
     Orange,
@@ -45,6 +45,7 @@ impl Color {
 #[derive(Default)]
 pub struct Solution {
     program: Vec<Color>,
+    counts: HashMap<Color, usize>,
 }
 
 impl Solution {
@@ -60,32 +61,68 @@ impl Solve for Solution {
         let mut f = std::fs::File::open("./inputs/day2.txt").expect("this is fine");
         let mut buf = Vec::new();
         f.read_to_end(&mut buf).expect("file");
+
+        let mut map = HashMap::new();
         let buf = buf.trim_ascii_end();
-        self.program = buf.into_iter().map(|c| Color::from_byte(*c)).collect();
+        self.program = buf
+            .into_iter()
+            .map(|c| {
+                let color = Color::from_byte(*c);
+                map.entry(color).and_modify(|v| *v += 1).or_insert(1);
+                color
+            })
+            .collect();
+
+        self.counts = map;
     }
 
     fn part1(&mut self) {
-        let mut steps: u32 = 0;
-        let mut current = Color::Red;
-        for c in &self.program {
-            let diff = current as i8 - *c as i8;
-            let next = if diff > 0 {
-                PATTERN_LEN as i8 - diff
-            } else if diff < 0 {
-                diff.abs()
-            } else {
-                PATTERN_LEN as i8
-            };
-
-            if next < 0 {
-                dbg!(current, c, next);
-            }
-            current = *c;
-            steps += next as u32;
-        }
-
+        let steps = count_steps(&self.program);
         println!("Part 1: {steps}");
     }
 
-    fn part2(&mut self) {}
+    fn part2(&mut self) {
+        let total_counts = self.counts.values().sum::<usize>();
+        let mut program: Vec<Color> = Vec::with_capacity(total_counts);
+
+        for color in [
+            Color::Red,
+            Color::Violet,
+            Color::Blue,
+            Color::Green,
+            Color::Yellow,
+            Color::Orange,
+        ] {
+            let Some(count) = self.counts.get(&color) else {
+                continue;
+            };
+
+            let totals = vec![color; *count];
+            program.extend(totals);
+        }
+
+        let steps = count_steps(&program);
+        println!("Part 2: {steps}");
+    }
+}
+
+#[inline]
+fn count_steps(program: &[Color]) -> u32 {
+    let mut steps: u32 = 0;
+    let mut current = Color::Red;
+    for c in program {
+        let diff = current as i8 - *c as i8;
+        let next = if diff > 0 {
+            PATTERN_LEN as i8 - diff
+        } else if diff < 0 {
+            diff.abs()
+        } else {
+            PATTERN_LEN as i8
+        };
+
+        current = *c;
+        steps += next as u32;
+    }
+
+    steps
 }
