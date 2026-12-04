@@ -106,6 +106,9 @@ impl Solve for Solution {
         pts.sort_unstable();
         for (idx, pt1) in pts.iter().enumerate() {
             for pt2 in &pts[idx + 1..] {
+                if pt1 == pt2 {
+                    dbg!(213);
+                }
                 if self.can_form_square(*pt1, *pt2) {
                     squares += 1;
                 }
