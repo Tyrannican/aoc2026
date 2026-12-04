@@ -17,6 +17,37 @@ impl Solution {
         s.parse_input();
         s
     }
+
+    #[inline]
+    fn can_form_square(&self, pt1: Point, pt2: Point) -> bool {
+        let mid = Point::new((pt1.x + pt2.x) / 2, (pt1.y + pt2.y) / 2);
+        let pt3 = Point::new(mid.x - (pt1.y - mid.y), mid.y + (pt1.x - mid.x));
+        let pt4 = Point::new(mid.x + (pt1.y - mid.y), mid.y - (pt1.x - mid.x));
+
+        if !self.trees.contains(&pt3) && !self.trees.contains(&pt4) {
+            return false;
+        }
+
+        let mut distances = Vec::with_capacity(6);
+        distances.push(pt1.square_distance(&pt2));
+        distances.push(pt1.square_distance(&pt3));
+        distances.push(pt1.square_distance(&pt4));
+        distances.push(pt2.square_distance(&pt3));
+        distances.push(pt2.square_distance(&pt4));
+        distances.push(pt3.square_distance(&pt4));
+
+        distances.sort_unstable();
+
+        let base = &distances[0];
+        if *base > 0
+            && distances[..4].iter().all(|d| d == base)
+            && (distances[4..].iter().all(|d| *d == 2 * base))
+        {
+            return true;
+        }
+
+        false
+    }
 }
 
 impl Solve for Solution {
@@ -30,7 +61,10 @@ impl Solve for Solution {
             self.width = line.len();
             for (x, ch) in line.iter().copied().enumerate() {
                 if ch == b'#' {
-                    self.trees.insert(Point { x, y });
+                    self.trees.insert(Point {
+                        x: x as i32,
+                        y: y as i32,
+                    });
                 }
             }
         }
@@ -45,17 +79,17 @@ impl Solve for Solution {
             loop {
                 cx += 1;
                 cy += 1;
-                if cx >= self.width || cy >= self.height {
+                if cx >= self.width as i32 || cy >= self.height as i32 {
                     break;
                 }
 
-                let pt = Point { x: cx, y: cy };
+                let pt = Point::new(cx, cy);
                 if !self.trees.contains(&pt) {
                     continue;
                 }
 
-                let dx = Point { x: tree.x, y: cy };
-                let dy = Point { x: cx, y: tree.y };
+                let dx = Point::new(tree.x, cy);
+                let dy = Point::new(cx, tree.y);
 
                 if self.trees.contains(&dx) && self.trees.contains(&dy) {
                     squares += 1;
@@ -66,13 +100,40 @@ impl Solve for Solution {
         println!("Part 1: {squares}");
     }
 
-    fn part2(&mut self) {}
+    fn part2(&mut self) {
+        let mut squares = 0;
+        let mut pts = Vec::from_iter(self.trees.iter().map(|p| *p));
+        pts.sort_unstable();
+        for (idx, pt1) in pts.iter().enumerate() {
+            for pt2 in &pts[idx + 1..] {
+                if self.can_form_square(*pt1, *pt2) {
+                    squares += 1;
+                }
+            }
+        }
+
+        println!("Part 2: {}", squares / 2);
+    }
 }
 
 #[derive(Copy, Clone, Hash, Eq, PartialEq, PartialOrd, Ord)]
 struct Point {
-    x: usize,
-    y: usize,
+    x: i32,
+    y: i32,
+}
+
+impl Point {
+    fn new(x: i32, y: i32) -> Self {
+        Self { x, y }
+    }
+
+    #[inline]
+    fn square_distance(&self, other: &Point) -> i32 {
+        let dx = (self.x - other.x) as i32;
+        let dy = (self.y - other.y) as i32;
+
+        dx * dx + dy * dy
+    }
 }
 
 impl std::fmt::Debug for Point {
