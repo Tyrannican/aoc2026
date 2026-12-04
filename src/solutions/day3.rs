@@ -20,11 +20,11 @@ impl Solution {
 
     #[inline]
     fn can_form_square(&self, pt1: Point, pt2: Point) -> bool {
-        let mid = Point::new((pt1.x + pt2.x) / 2, (pt1.y + pt2.y) / 2);
-        let pt3 = Point::new(mid.x - (pt1.y - mid.y), mid.y + (pt1.x - mid.x));
-        let pt4 = Point::new(mid.x + (pt1.y - mid.y), mid.y - (pt1.x - mid.x));
+        let Some((pt3, pt4)) = pt1.midpoint(&pt2) else {
+            return false;
+        };
 
-        if !self.trees.contains(&pt3) && !self.trees.contains(&pt4) {
+        if !self.trees.contains(&pt3) || !self.trees.contains(&pt4) {
             return false;
         }
 
@@ -106,9 +106,6 @@ impl Solve for Solution {
         pts.sort_unstable();
         for (idx, pt1) in pts.iter().enumerate() {
             for pt2 in &pts[idx + 1..] {
-                if pt1 == pt2 {
-                    dbg!(213);
-                }
                 if self.can_form_square(*pt1, *pt2) {
                     squares += 1;
                 }
@@ -136,6 +133,21 @@ impl Point {
         let dy = (self.y - other.y) as i32;
 
         dx * dx + dy * dy
+    }
+
+    #[inline]
+    fn midpoint(&self, other: &Point) -> Option<(Point, Point)> {
+        let (sum_x, sum_y) = (self.x + other.x, self.y + other.y);
+        let (dif_x, dif_y) = (self.x - other.x, self.y - other.y);
+
+        let c = (sum_x - dif_y, sum_y + dif_x);
+        let d = (sum_x + dif_y, sum_y - dif_x);
+
+        if c.0 % 2 != 0 || c.1 % 2 != 0 {
+            return None;
+        }
+
+        Some((Point::new(c.0 / 2, c.1 / 2), Point::new(d.0 / 2, d.1 / 2)))
     }
 }
 
