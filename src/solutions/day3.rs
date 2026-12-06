@@ -102,8 +102,7 @@ impl Solve for Solution {
 
     fn part2(&mut self) {
         let mut squares = 0;
-        let mut pts = Vec::from_iter(self.trees.iter().map(|p| *p));
-        pts.sort_unstable();
+        let pts = Vec::from_iter(self.trees.iter().map(|p| *p));
         for (idx, pt1) in pts.iter().enumerate() {
             for pt2 in &pts[idx + 1..] {
                 if self.can_form_square(*pt1, *pt2) {
