@@ -1,8 +1,5 @@
 use super::Solve;
-use std::{
-    collections::{HashMap, HashSet},
-    io::{BufRead, BufReader},
-};
+use std::io::{BufRead, BufReader};
 
 #[derive(Default)]
 pub struct Solution {
@@ -41,7 +38,17 @@ impl Solve for Solution {
         println!("Part 1: {total}");
     }
 
-    fn part2(&mut self) {}
+    fn part2(&mut self) {
+        let combined: Vec<_> = self
+            .barcodes
+            .iter()
+            .map(|b| b.code.clone())
+            .flatten()
+            .collect();
+
+        let barcode = Barcode::new(combined);
+        println!("Part 2: {}", barcode.minimum_instructions());
+    }
 }
 
 struct Barcode {
