@@ -53,12 +53,31 @@ impl Solve for Solution {
                 None
             })
             .collect::<Vec<u32>>();
+
+        let corner_dist = corners
+            .iter()
+            .map(|c| distances(*c, &self.map))
+            .collect::<Vec<_>>();
+
+        let middle = self
+            .map
+            .keys()
+            .find(|p| {
+                corner_dist
+                    .iter()
+                    .all(|cd| cd.get(p) == corner_dist[0].get(p))
+            })
+            .unwrap();
+
+        println!("Part 1: {middle}");
     }
 
-    fn part2(&mut self) {}
+    fn part2(&mut self) {
+        dbg!(&self.map[&1]);
+    }
 }
 
-fn distances(pt: u32, map: &HashMap<u32, HashSet<u32>>) {
+fn distances(pt: u32, map: &HashMap<u32, HashSet<u32>>) -> HashMap<u32, usize> {
     let mut dist = HashMap::from([(pt, 0)]);
     let mut queue = VecDeque::from([pt]);
     while let Some(entry) = queue.pop_front() {
@@ -71,4 +90,6 @@ fn distances(pt: u32, map: &HashMap<u32, HashSet<u32>>) {
             });
         }
     }
+
+    dist
 }
