@@ -75,11 +75,7 @@ impl Solve for Solution {
         let mut uniq: HashSet<u32> = HashSet::new();
         for n in 1..4 {
             for ops in repeat_n(self.operations.iter(), n).multi_cartesian_product() {
-                let mut input = 0;
-                for op in ops {
-                    input = op.apply(input);
-                }
-
+                let input = ops.iter().fold(0, |acc, &op| op.apply(acc));
                 uniq.insert(input);
             }
         }
@@ -87,10 +83,32 @@ impl Solve for Solution {
         println!("Part 1: {}", uniq.iter().sum::<u32>());
     }
 
-    fn part2(&mut self) {}
+    fn part2(&mut self) {
+        let start = 0;
+        let mut seen = [false; 10_000];
+        let mut stack = vec![start];
+        seen[start] = true;
+
+        while let Some(value) = stack.pop() {
+            for op in self.operations.iter() {
+                let next = op.apply(value as u32);
+                if !seen[next as usize] {
+                    seen[next as usize] = true;
+                    stack.push(next as usize);
+                }
+            }
+        }
+
+        let total = (0..10_000)
+            .filter(|v| seen[*v])
+            .map(|v| v as u32)
+            .sum::<u32>();
+
+        println!("Total: {total}");
+    }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Hash, PartialEq, Eq)]
 enum Operation {
     Append(u32),
     Multiply(u32),
@@ -103,7 +121,7 @@ enum Operation {
 impl Operation {
     #[inline]
     fn apply(&self, input: u32) -> u32 {
-        match self {
+        let output = match self {
             Self::Append(app) => (input * 10) + app,
             Self::Multiply(mul) => input * mul,
             Self::Divide(div) => input / div,
@@ -130,6 +148,8 @@ impl Operation {
             }
             Self::Octal => format!("{:o}", input).parse::<u32>().unwrap(),
             Self::Backspace => input / 10,
-        }
+        };
+
+        if output > 9999 { input } else { output }
     }
 }
