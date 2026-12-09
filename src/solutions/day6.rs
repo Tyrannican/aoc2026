@@ -76,16 +76,17 @@ impl Solve for Solution {
         self.map = map;
     }
 
+    // Get the corners and the point with the same distance to all corners is the middle
     fn part1(&mut self) {
         let middle = self.middle_point();
         println!("Part 1: {middle}");
     }
 
-    // 4--9--2
-    // |  |  |
-    // 1--6--5
-    // |  |  |
-    // 3--8--7
+    // Pick a corner and find a corner that isn't diagonal from it.
+    // Create a local version of the grid with one of those corners as (0, 0)
+    // Get point 1, 2, and 3 from the local grid and determine the transform required to get from
+    // the local coords to the actual coords
+    // Apply that to the whole local grid to create the real grid
     fn part2(&mut self) {
         let corners = self
             .map
