@@ -5,6 +5,7 @@ mod day4;
 mod day5;
 mod day6;
 mod day7;
+mod day8;
 
 pub trait Solve {
     fn parse_input(&mut self);
@@ -21,6 +22,7 @@ pub fn load(day: usize) -> Box<dyn Solve> {
         5 => Box::new(day5::Solution::new()),
         6 => Box::new(day6::Solution::new()),
         7 => Box::new(day7::Solution::new()),
+        8 => Box::new(day8::Solution::new()),
         _ => panic!("invalid advent of code day: {day}"),
     }
 }
