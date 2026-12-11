@@ -34,27 +34,30 @@ impl Solve for Solution {
     }
 
     fn part1(&mut self) {
-        let mut output = self.seed.as_bytes().to_vec();
-        let mut left = 0;
-        let mut right = 1;
-
-        loop {
-            if output.len() >= (self.pwd_start + self.pwd_length) {
-                break;
-            }
-            let s: Vec<_> = output[left..right].into_iter().copied().rev().collect();
-            output.extend(s);
-            left += 1;
-            right += 2;
-        }
-
-        let result = std::str::from_utf8(
-            &output[self.pwd_start - 1..(self.pwd_start + self.pwd_length) - 1],
-        )
-        .unwrap();
-
-        println!("Part 1: {result}");
+        let pwd: String = (self.pwd_start - 1..self.pwd_start - 1 + self.pwd_length)
+            .map(|p| get_byte(self.seed.as_bytes(), p as u64) as char)
+            .collect();
+        println!("Part 1: {pwd}");
     }
 
-    fn part2(&mut self) {}
+    fn part2(&mut self) {
+        let start = 100000000000000 + self.pwd_start;
+        let end = start + self.pwd_length;
+        let pwd: String = (start - 1..end - 1)
+            .map(|p| get_byte(self.seed.as_bytes(), p as u64) as char)
+            .collect();
+        println!("Part 2: {pwd}");
+    }
+}
+
+#[inline]
+fn get_byte(seed: &[u8], mut p: u64) -> u8 {
+    let n = seed.len() as u64;
+    while p >= n {
+        let block = ((8 * (p - n) + 1).isqrt() - 1) / 2;
+        let offset = p - (n + block * (block + 1) / 2);
+        p = 2 * block - offset;
+    }
+
+    seed[p as usize]
 }
